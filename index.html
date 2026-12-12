@@ -1,0 +1,118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Distance Bearing Converter</title>
+<style>
+body {
+  font-family: Arial;
+  background: #f3f5f7;
+  padding: 15px;
+  color: #222;
+}
+.container {
+  max-width: 450px;
+  margin: auto;
+  background: white;
+  padding: 20px;
+  border-radius: 14px;
+}
+h2 {text-align:center;color:#1674c8;}
+h3 {color:#1674c8;}
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0 12px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 7px;
+  font-size: 16px;
+}
+button {
+  padding: 13px;
+  width: 48%;
+  border: none;
+  border-radius: 7px;
+  background: #1674c8;
+  color: white;
+  font-size: 16px;
+}
+.clear {background:#777;}
+.result {
+  background:#eef6ff;
+  padding:15px;
+  margin-top:15px;
+  border-radius:8px;
+  line-height:2;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Distance & Bearing Converter</h2>
+
+<h3>Point 1</h3>
+<input id="e1" type="number" placeholder="Easting 1">
+<input id="n1" type="number" placeholder="Northing 1">
+<input id="h1" type="number" placeholder="Height 1 (m)">
+
+<h3>Point 2</h3>
+<input id="e2" type="number" placeholder="Easting 2">
+<input id="n2" type="number" placeholder="Northing 2">
+<input id="h2" type="number" placeholder="Height 2 (m)">
+
+<button onclick="calculate()">CONVERT</button>
+<button class="clear" onclick="clearAll()">CLEAR</button>
+
+<div class="result" id="result">
+Results will appear here.
+</div>
+</div>
+
+<script>
+function calculate() {
+ const ids = ['e1','n1','h1','e2','n2','h2'];
+ const v = ids.map(id => document.getElementById(id).value);
+
+ if(v.some(x => x.trim() === '')) {
+   alert('Please enter all six values');
+   return;
+ }
+
+ const [e1,n1,h1,e2,n2,h2] = v.map(Number);
+
+ const de = e2-e1;
+ const dn = n2-n1;
+ const dh = h2-h1;
+
+ const horizontal = Math.hypot(de,dn);
+ const distance3D = Math.hypot(horizontal,dh);
+
+ let bearing = (Math.atan2(de,dn)*180/Math.PI+360)%360;
+
+ let direction;
+ if(horizontal === 0) direction = 'Same horizontal position';
+ else if(bearing < 90) direction = 'NE';
+ else if(bearing < 180) direction = 'SE';
+ else if(bearing < 270) direction = 'SW';
+ else direction = 'NW';
+
+ document.getElementById('result').innerHTML =
+ `<b>Horizontal Distance:</b> ${horizontal.toFixed(3)} m<br>
+ <b>Height Difference:</b> ${dh.toFixed(3)} m<br>
+ <b>3D Distance:</b> ${distance3D.toFixed(3)} m<br>
+ <b>Bearing:</b> ${bearing.toFixed(2)}°<br>
+ <b>Direction:</b> ${direction}`;
+}
+
+function clearAll() {
+ ['e1','n1','h1','e2','n2','h2'].forEach(id => {
+ document.getElementById(id).value='';
+ });
+ document.getElementById('result').innerHTML='Results will appear here.';
+}
+</script>
+</body>
+</html>
